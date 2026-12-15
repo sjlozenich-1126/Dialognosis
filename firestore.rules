@@ -1,0 +1,202 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global Hardened Helpers ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'demopocrisyrepository@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['freudian', 'lacanian', 'object-relations', 'dream-work', 'clinical', 'culture'];
+    }
+
+    function isValidPostStatus(st) {
+      return st in ['Essay', 'Case Note', 'Symposium', 'Monograph'];
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+          'title', 'deck', 'category', 'status', 'authorName', 'authorRole',
+          'journalContext', 'publishedDate', 'readMin', 'words', 'published',
+          'featuredOnHome', 'heroImage', 'heroCaption', 'galleryImages',
+          'body', 'quote', 'quoteBy', 'callout', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'deck', 'category', 'status', 'authorName', 'authorRole',
+          'journalContext', 'publishedDate', 'readMin', 'words', 'published',
+          'featuredOnHome', 'heroImage', 'heroCaption', 'galleryImages',
+          'body', 'quote', 'quoteBy', 'callout', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 220
+        && data.deck is string && data.deck.size() >= 3 && data.deck.size() <= 500
+        && data.category is string && isValidCategory(data.category)
+        && data.status is string && isValidPostStatus(data.status)
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100
+        && data.authorRole is string && data.authorRole.size() >= 2 && data.authorRole.size() <= 140
+        && data.journalContext is string && data.journalContext.size() >= 2 && data.journalContext.size() <= 120
+        && data.publishedDate is string && data.publishedDate.size() == 10 && data.publishedDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.readMin is int && data.readMin >= 1 && data.readMin <= 120
+        && data.words is int && data.words >= 50 && data.words <= 30000
+        && data.published is bool
+        && data.featuredOnHome is bool
+        && data.heroImage is string && data.heroImage.size() >= 1 && data.heroImage.size() <= 1500
+        && data.heroCaption is string && data.heroCaption.size() <= 300
+        && data.galleryImages is list && data.galleryImages.size() <= 6
+        && (data.galleryImages.size() == 0 || (data.galleryImages[0] is string && data.galleryImages[0].size() <= 1500))
+        && data.body is list && data.body.size() >= 1 && data.body.size() <= 40
+        && data.body[0] is string && data.body[0].size() >= 1 && data.body[0].size() <= 6000
+        && data.quote is string && data.quote.size() <= 600
+        && data.quoteBy is string && data.quoteBy.size() <= 160
+        && data.callout is string && data.callout.size() <= 500
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPostComment(data, postId) {
+      return data.keys().hasAll(['postId', 'authorId', 'authorName', 'text', 'createdAt'])
+        && data.keys().hasOnly(['postId', 'authorId', 'authorName', 'text', 'createdAt'])
+        && data.postId == postId
+        && isValidId(data.postId)
+        && isValidId(data.authorId)
+        && data.authorId == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100
+        && data.text is string && data.text.size() >= 2 && data.text.size() <= 1500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll([
+          'title', 'caption', 'category', 'imageUrl', 'published',
+          'featuredOnHome', 'uploaderId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'caption', 'category', 'imageUrl', 'published',
+          'featuredOnHome', 'uploaderId', 'createdAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.caption is string && data.caption.size() <= 320
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 400000
+        && data.published is bool
+        && data.featuredOnHome is bool
+        && isValidId(data.uploaderId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // Connection probe document for startup verification
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Administrator allowlist
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId)
+        && isAdmin()
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isAdmin();
+    }
+
+    // Psychoanalysis blog posts
+    match /posts/{postId} {
+      allow get: if isValidId(postId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(postId)
+        && isAdmin()
+        && isValidBlogPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(postId)
+        && isAdmin()
+        && isValidBlogPost(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'deck', 'category', 'status', 'authorName', 'authorRole',
+          'journalContext', 'publishedDate', 'readMin', 'words', 'published',
+          'featuredOnHome', 'heroImage', 'heroCaption', 'galleryImages',
+          'body', 'quote', 'quoteBy', 'callout', 'updatedAt'
+        ]);
+      allow delete: if isValidId(postId) && isAdmin();
+
+      // Comments subcollection
+      match /comments/{commentId} {
+        allow get: if isValidId(postId) && isValidId(commentId)
+          && (get(/databases/$(database)/documents/posts/$(postId)).data.published == true || isAdmin());
+        allow list: if isValidId(postId)
+          && (get(/databases/$(database)/documents/posts/$(postId)).data.published == true || isAdmin());
+        allow create: if isValidId(postId) && isValidId(commentId)
+          && isVerifiedUser()
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && get(/databases/$(database)/documents/posts/$(postId)).data.published == true
+          && isValidPostComment(incoming(), postId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(postId) && isValidId(commentId)
+          && (isAdmin() || (isVerifiedUser() && existing().authorId == request.auth.uid));
+      }
+    }
+
+    // Admin-uploaded image plates & visual archive
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isValidId(mediaId)
+        && isAdmin()
+        && isValidMediaAsset(incoming())
+        && incoming().uploaderId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(mediaId)
+        && isAdmin()
+        && isValidMediaAsset(incoming())
+        && incoming().uploaderId == existing().uploaderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'caption', 'category', 'imageUrl', 'published', 'featuredOnHome'
+        ]);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+  }
+}

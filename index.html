@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog•nosis — Psychoanalysis Journal</title>
+<meta name="description" content="Dialog•nosis is an independent psychoanalysis journal and essay archive dedicated to the acquisition of understanding through dialogue, clinical listening, dream-work, and psychoanalytic theory.">
+<meta property="og:title" content="Dialog•nosis — Psychoanalysis Journal">
+<meta property="og:description" content="Dialog•nosis is an independent psychoanalysis journal and essay archive dedicated to the acquisition of understanding through dialogue, clinical listening, dream-work, and psychoanalytic theory.">
+<script>
+  (function () {
+    document.documentElement.style.setProperty('--field', '#FEF5F9');
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="curtain" aria-hidden="true"></div>
+
+<header class="hdr" id="hdr">
+  <a class="brand brand-mark" href="#/" aria-label="Dialognosis">Dialog<span class="brand-dot" aria-hidden="true">•</span><em>nosis</em></a>
+  <span class="sp"></span>
+  <nav class="nav" aria-label="Sections">
+    <a class="chip" href="#/" data-r="/">Front Page</a>
+    <a class="chip" href="#/latest" data-r="/latest">Essays</a>
+    <a class="chip" href="#/reports" data-r="/reports">Frameworks</a>
+    <a class="chip" href="#/saved" data-r="/saved">Saved</a>
+  </nav>
+  <button class="chip" type="button" data-act="submodal" id="hdr-sub">Subscribe</button>
+  <button class="chip" type="button" data-act="adminmodal" id="hdr-admin">Admin</button>
+  <button class="chip key" type="button" data-act="keys" aria-label="Keyboard shortcuts">?</button>
+  <div class="sel" data-menu="nav">
+    <button class="chip menu-t sel-t" type="button" aria-haspopup="listbox"><span id="mnav-label">Front Page</span> <span class="car"></span></button>
+    <ul class="menu r" role="listbox">
+      <li data-v="/">Front Page</li>
+      <li data-v="/latest">Essays &amp; Archive</li>
+      <li data-v="/reports">Thinkers &amp; Frameworks</li>
+      <li data-v="/saved">Saved &amp; Digest</li>
+      <li data-v="sub">Subscribe</li>
+      <li data-v="admin">Admin Studio</li>
+      <li data-v="keys">Keyboard shortcuts</li>
+    </ul>
+  </div>
+</header>
+
+<div class="frame" id="frame">
+  <main id="view" aria-live="polite"></main>
+  <footer class="row foot" id="foot">
+    <div class="c s3 fa"><span class="brand-mark">Dialog<span class="brand-dot" aria-hidden="true">•</span><em>nosis</em></span> · Psychoanalytic Journal · Issue <span id="f-ed">No. 48</span> · Updated <span id="f-date">Today</span></div>
+    <div class="c s3 fb kl"><span>G F front</span> <span>G L essays</span> <span>G R frameworks</span> <span>G S saved</span> <span>N admin</span> <span>Esc close</span> <span>? keys</span></div>
+    <div class="c s2 fc resets">
+      <button class="btn ghost" type="button" data-act="adminmodal" id="foot-admin-btn">Administrator login</button>
+      <a href="#/saved" data-act="printdigest">Print reading digest</a>
+    </div>
+  </footer>
+</div>
+
+<div id="veil"></div>
+<aside id="drawer" class="drawer" aria-hidden="true"></aside>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
