@@ -256,8 +256,8 @@ import {
     return all.find((p) => p.id === id) || null;
   }
 
-  /* ================= blush field (#FEF5F9) & slate ink (#445164) ================= */
-  root.style.setProperty('--field', '#FEF5F9');
+  /* ================= neutral field (#ECECEC) & dark slate ink (#222A36) ================= */
+  root.style.setProperty('--field', '#ECECEC');
 
   let ticking = false;
   function onScroll() {

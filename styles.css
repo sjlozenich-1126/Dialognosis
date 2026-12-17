@@ -1,15 +1,15 @@
 /* Dialog•nosis — Psychoanalytic Broadsheet & Essay Archive Stylesheet */
 :root {
-  --field: #FEF5F9;
-  --surface-alt: #F6E9EF;
-  --surface-card: #FFFBFD;
-  --ink: #445164;
-  --ink-line: rgba(68, 81, 100, .24);
-  --ink-subtle: rgba(68, 81, 100, .14);
-  --muted-ink: #445164;
-  --blue: #445164;
-  --deep: #FEF5F9;
-  --hot: #445164;
+  --field: #ECECEC;
+  --surface-alt: #E2E2E2;
+  --surface-card: #F5F5F5;
+  --ink: #222A36;
+  --ink-line: rgba(34, 42, 54, .24);
+  --ink-subtle: rgba(34, 42, 54, .14);
+  --muted-ink: #222A36;
+  --blue: #222A36;
+  --deep: #ECECEC;
+  --hot: #222A36;
   --ease: cubic-bezier(.25, .1, .25, 1);
   --ease-out: cubic-bezier(0, 0, .58, 1);
   --t-instant: 100ms;
@@ -126,7 +126,7 @@ body.scrolled .hdr .chip:not(.on) { background: var(--field); }
 .key { min-width: 32px; }
 .menu-t { display: none; }
 
-/* primary action: underlined phrase + #445164 square arrow chip */
+/* primary action: underlined phrase + #222A36 square arrow chip */
 .go {
   display: inline-flex; align-items: center; gap: 12px; border: 0; background: transparent; cursor: pointer; padding: 0;
   font-family: var(--serif); font-size: 19px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em;
@@ -220,7 +220,7 @@ h1, h2, h3, h4 {
 /* ---------- resilient image containers ---------- */
 .img-fallback {
   width: 100%; height: 100%; display: grid; place-items: center; padding: 20px; text-align: center;
-  background: linear-gradient(135deg, #F8ECF1 0%, #EFE0E6 100%);
+  background: linear-gradient(135deg, #E5E5E5 0%, #DBDBDB 100%);
   color: var(--muted-ink); font-family: var(--mono); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
 }
 
@@ -234,7 +234,7 @@ h1, h2, h3, h4 {
 .inp:focus, .ta:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #FFFFFF; }
 .inp[readonly], .ta[readonly] { border-color: transparent; padding-left: 0; cursor: default; background: transparent; }
 .ta { min-height: 108px; resize: vertical; }
-.inp::placeholder, .ta::placeholder { color: rgba(68, 81, 100, .52); }
+.inp::placeholder, .ta::placeholder { color: rgba(34, 42, 54, .52); }
 input[type=number].inp { -moz-appearance: textfield; }
 input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type=date].inp { font-family: var(--serif); }
@@ -417,7 +417,7 @@ input[type=date].inp { font-family: var(--serif); }
 .gmp-legend { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 15px; color: var(--muted-ink); flex-wrap: wrap; }
 
 /* ---------- drawer & modal ---------- */
-#veil { position: fixed; inset: 0; background: rgba(68, 81, 100, .28); opacity: 0; pointer-events: none; z-index: 60; transition: opacity var(--t-micro) var(--ease); }
+#veil { position: fixed; inset: 0; background: rgba(34, 42, 54, .28); opacity: 0; pointer-events: none; z-index: 60; transition: opacity var(--t-micro) var(--ease); }
 #veil.on { opacity: 1; pointer-events: auto; }
 .drawer {
   position: fixed; top: var(--hdr); bottom: var(--inset); right: var(--inset); width: min(560px, calc((100vw - 2 * var(--inset)) * 3 / 8)); min-width: 380px;
